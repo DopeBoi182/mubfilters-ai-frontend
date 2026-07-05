@@ -2,8 +2,12 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AiAvatar } from "@/components/AiCompanion";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { apiRequest } from "@/lib/api";
 import { getToken, setAuth } from "@/lib/auth";
+import { t } from "@/lib/i18n";
+import { useAppLanguage } from "@/lib/useAppLanguage";
 
 type AuthResponse = {
   token: string;
@@ -15,6 +19,7 @@ type AuthResponse = {
 
 export default function AuthPage() {
   const router = useRouter();
+  const { language, setLanguage } = useAppLanguage();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -53,13 +58,23 @@ export default function AuthPage() {
   return (
     <main className="centered-page">
       <div className="card auth-card">
-        <h1>{mode === "login" ? "Login" : "Register"}</h1>
-        <p>Use your username and password to continue.</p>
+        <LanguageToggle language={language} onChange={setLanguage} />
+
+        <div className="brand-mark">
+          <AiAvatar size={44} />
+          <div className="brand-mark-text">
+            <strong>AI Mubfilter</strong>
+            <span>{t("brandSubtitle", language)}</span>
+          </div>
+        </div>
+
+        <h1>{mode === "login" ? t("login", language) : t("register", language)}</h1>
+        <p>{t("authDescription", language)}</p>
 
         <form onSubmit={handleSubmit} className="form">
           <input
             type="text"
-            placeholder="Username"
+            placeholder={t("username", language)}
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             minLength={3}
@@ -67,7 +82,7 @@ export default function AuthPage() {
           />
           <input
             type="password"
-            placeholder="Password"
+            placeholder={t("password", language)}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             minLength={3}
@@ -75,7 +90,11 @@ export default function AuthPage() {
           />
           {error ? <span className="error-text">{error}</span> : null}
           <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Please wait..." : mode === "login" ? "Login" : "Create account"}
+            {isSubmitting
+              ? t("pleaseWait", language)
+              : mode === "login"
+                ? t("login", language)
+                : t("createAccount", language)}
           </button>
         </form>
 
@@ -84,7 +103,7 @@ export default function AuthPage() {
           className="text-button"
           onClick={() => setMode(mode === "login" ? "register" : "login")}
         >
-          {mode === "login" ? "Need an account? Register" : "Already have an account? Login"}
+          {mode === "login" ? t("needAccount", language) : t("haveAccount", language)}
         </button>
       </div>
     </main>
