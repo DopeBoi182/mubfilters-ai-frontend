@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { AiMascotAsset, PopupSide, pickRandomMascot, pickRandomSide } from "@/lib/aiAssets";
 import { useSessionMascot } from "@/lib/useSessionMascot";
 
@@ -45,27 +46,46 @@ export function AiCompanion({ assistantReplyCount }: AiCompanionProps) {
 
   return (
     <>
-      <aside className="ai-companion" aria-hidden>
-        <Image
-          src={companionAsset}
-          alt=""
-          width={160}
-          height={160}
-          className="ai-companion-image"
-          priority
-        />
-      </aside>
-
-      {popups.map((popup, index) => (
-        <div
-          key={popup.id}
-          className={`ai-popup ai-popup-${popup.side}`}
-          style={{ bottom: `calc(${88 + index * 80}px + env(safe-area-inset-bottom, 0px))` }}
-          aria-hidden
+      <motion.aside
+        className="ai-companion"
+        aria-hidden
+        initial={{ opacity: 0, scale: 0.92 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.3, duration: 0.6 }}
+      >
+        <span className="ai-companion-halo" />
+        <motion.div
+          className="ai-companion-float"
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}
         >
-          <Image src={popup.asset} alt="" width={72} height={72} className="ai-popup-image" />
-        </div>
-      ))}
+          <Image
+            src={companionAsset}
+            alt=""
+            width={360}
+            height={240}
+            className="ai-companion-image"
+            priority
+          />
+        </motion.div>
+      </motion.aside>
+
+      <AnimatePresence>
+        {popups.map((popup, index) => (
+          <motion.div
+            key={popup.id}
+            className={`ai-popup ai-popup-${popup.side}`}
+            style={{ bottom: `calc(${112 + index * 84}px + env(safe-area-inset-bottom, 0px))` }}
+            aria-hidden
+            initial={{ opacity: 0, y: 28, scale: 0.8, rotate: popup.side === "left" ? -6 : 6 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, y: -18, scale: 0.9 }}
+            transition={{ type: "spring", stiffness: 320, damping: 22 }}
+          >
+            <Image src={popup.asset} alt="" width={72} height={72} className="ai-popup-image" />
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </>
   );
 }
